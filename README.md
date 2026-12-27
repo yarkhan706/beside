@@ -9,7 +9,8 @@ Use your Android phone from Windows, over your own Wi-Fi. No account, server or 
 ## What it does now
 
 - Opens the phone's apps in one window while the phone stays locked
-- Copies text, pictures and screenshots between the phone and the PC
+- Copies text, pictures and screenshots between the phone and the PC, right after you copy them
+- Keeps what a password manager marks as private on the PC. You can turn off sending copies right away in Settings
 - Plays the phone's sound on the PC if you turn that on; otherwise it stays on the phone
 - Shows both devices by model, and disconnects from either one
 - Forgets the other device from either one, so that someone else can start with Beside

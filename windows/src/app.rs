@@ -297,7 +297,6 @@ impl BesideApp {
         let focused = context.input(|input| input.focused);
         if focused && !self.had_focus {
             self.phone.share_pc_clipboard();
-            self.phone.share_pc_picture();
         }
         self.had_focus = focused;
     }
@@ -448,6 +447,13 @@ impl BesideApp {
             let pauses = widgets::switch(ui, "Pause while I use my phone", "Needs the Beside app on your phone", *pause);
             *pause ^= pauses;
             if popups || copies || plays || pauses {
+                self.settings_changed();
+            }
+        });
+        section(ui, "To your phone", |ui| {
+            let detail = "Skips copies marked private. When off, it waits for a click here";
+            if widgets::switch(ui, "Send what I copy right away", detail, self.settings.share_copies) {
+                self.settings.share_copies ^= true;
                 self.settings_changed();
             }
         });
@@ -844,19 +850,21 @@ impl eframe::App for BesideApp {
 
 fn apply_settings(phone: &Phone, settings: &Settings) {
     phone.copy_screenshots.store(settings.copy_screenshots, Ordering::Relaxed);
+    phone.shares_copies.store(settings.share_copies, Ordering::Relaxed);
     phone.show_notifications.store(settings.show_notifications, Ordering::Relaxed);
     // Someone who locks Beside would not want messages to pop up for anyone to read.
     phone.hide_notification_text.store(settings.app_lock, Ordering::Relaxed);
 }
 
 fn start_tray(phone: &Arc<Phone>) {
-    let (shown, quitting) = (phone.clone(), phone.clone());
+    let (shown, quitting, copying) = (phone.clone(), phone.clone(), phone.clone());
     tray::start(tray::Actions {
         show: Box::new(move || shown.show_window()),
         quit: Box::new(move || {
             quitting.shut_down();
             std::process::exit(0);
         }),
+        copied: Box::new(move || copying.pc_copied()),
     });
 }
 

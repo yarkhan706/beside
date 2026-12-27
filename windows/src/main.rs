@@ -4,6 +4,7 @@ mod adb;
 mod app;
 mod app_icons;
 mod audio;
+mod clipboard;
 mod color;
 mod companion;
 mod connect_page;

@@ -1,6 +1,7 @@
 //! Keeps a connection to the phone: starts the server there, moves video, sound, input and clipboard.
 
 use crate::adb::{parse_apps, Adb, CallKey, Forward, PhoneApp};
+use crate::clipboard;
 use crate::companion::{self, Companion};
 use crate::hidden_screen::{self, HiddenScreen};
 use crate::history::History;
@@ -39,6 +40,7 @@ const SOUND_OPTIONS: &str = "log_level=info tunnel_forward=true send_device_meta
 const SOUND_SERVER_PATH: &str = "/data/local/tmp/beside-sound.jar";
 const SOUND_CHECK_INTERVAL: Duration = Duration::from_millis(150);
 
+const COPY_SETTLES: Duration = Duration::from_millis(200);
 const RETRY_DELAY: Duration = Duration::from_secs(2);
 const PAUSE_CHECK: Duration = Duration::from_millis(200);
 const CONNECT_ATTEMPTS: u32 = 100;
@@ -111,6 +113,8 @@ pub struct Phone {
     apps: Mutex<Vec<PhoneApp>>,
     pub pictures: PictureQueue,
     pub copy_screenshots: AtomicBool,
+    /// Whether the phone gets what is copied on the PC without the window being used.
+    pub shares_copies: AtomicBool,
     notice: Mutex<Option<(String, Instant)>>,
     link: Mutex<Option<Link>>,
     clipboard: Mutex<String>,
@@ -158,6 +162,7 @@ impl Phone {
             apps: Mutex::default(),
             pictures: PictureQueue::default(),
             copy_screenshots: AtomicBool::new(false),
+            shares_copies: AtomicBool::new(false),
             notice: Mutex::default(),
             link: Mutex::default(),
             clipboard: Mutex::default(),
@@ -495,9 +500,44 @@ impl Phone {
         Ok(())
     }
 
-    /// Gives the phone a picture copied on the PC, if it does not have it yet.
-    pub fn share_pc_picture(self: &Arc<Self>) {
-        let is_new = transfer::clipboard_version() != self.own_clipboard.load(Ordering::Relaxed);
+    /// Something was copied on the PC. Gives it to the phone, unless the user turned that off.
+    pub fn pc_copied(self: &Arc<Self>) {
+        if !self.shares_copies.load(Ordering::Relaxed) || self.status() != Status::Connected {
+            return;
+        }
+        let phone = self.clone();
+        thread::spawn(move || {
+            // Programs copy in several steps, and what Beside put there itself is noted just after.
+            let copied = clipboard::version();
+            thread::sleep(COPY_SETTLES);
+            if clipboard::version() == copied {
+                phone.share_pc_clipboard();
+            }
+        });
+    }
+
+    /// Gives the phone what is copied on the PC, if it does not have it yet and it is not private.
+    pub fn share_pc_clipboard(self: &Arc<Self>) {
+        if self.status() != Status::Connected || clipboard::is_private() {
+            return;
+        }
+        match clipboard::text() {
+            Ok(Some(text)) => self.share_pc_text(text),
+            Ok(None) => self.share_pc_picture(),
+            Err(error) => eprintln!("clipboard: {error:#}"),
+        }
+    }
+
+    fn share_pc_text(&self, text: String) {
+        let mut last = self.clipboard.lock().unwrap();
+        if !text.is_empty() && *last != text {
+            self.send(protocol::set_clipboard(&text, false));
+            *last = text;
+        }
+    }
+
+    fn share_pc_picture(self: &Arc<Self>) {
+        let is_new = clipboard::version() != self.own_clipboard.load(Ordering::Relaxed);
         if is_new && self.companion.is_connected() {
             let phone = self.clone();
             thread::spawn(move || {
@@ -520,9 +560,9 @@ impl Phone {
     /// Returns whether the PC's clipboard holds a picture. The lock makes a paste wait for a copy.
     fn copy_picture_to_phone(&self) -> Result<bool> {
         let mut shared = self.shared_picture.lock().unwrap();
-        let version = transfer::clipboard_version();
+        let version = clipboard::version();
         if *shared != version {
-            let Some(png) = transfer::copied_picture()? else { return Ok(false) };
+            let Some(png) = clipboard::picture()? else { return Ok(false) };
             self.companion.send_picture(&png)?;
             *shared = version;
         }
@@ -674,19 +714,6 @@ impl Phone {
         });
     }
 
-    /// Sends the PC's clipboard to the phone if it changed since the last exchange.
-    pub fn share_pc_clipboard(&self) {
-        if self.status() != Status::Connected {
-            return;
-        }
-        let Ok(text) = arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_text()) else { return };
-        let mut last = self.clipboard.lock().unwrap();
-        if !text.is_empty() && *last != text {
-            self.send(protocol::set_clipboard(&text, false));
-            *last = text;
-        }
-    }
-
     /// Connects, and reconnects whenever the connection ends, until Beside quits.
     fn run(self: &Arc<Self>) {
         while !self.is_stopping() {
@@ -793,7 +820,7 @@ impl Phone {
                 }
                 match transfer::copy_screenshot(&phone.adb, &serial, name) {
                     Ok(()) => {
-                        phone.own_clipboard.store(transfer::clipboard_version(), Ordering::Relaxed);
+                        phone.own_clipboard.store(clipboard::version(), Ordering::Relaxed);
                         phone.notify("Screenshot copied. Paste it with Ctrl+V");
                     }
                     Err(error) => eprintln!("screenshot: {error:#}"),

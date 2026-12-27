@@ -1,14 +1,12 @@
-//! Files from the PC to the phone, and pictures in and out of the PC clipboard.
+//! Files from the PC to the phone, and screenshots from the phone.
 
 use crate::adb::Adb;
 use anyhow::{Context, Result};
 use arboard::ImageData;
-use image::{ImageFormat, RgbaImage};
-use std::io::{BufRead, BufReader, Cursor, Read};
+use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::Child;
 use windows::Win32::System::Com::CoTaskMemFree;
-use windows::Win32::System::DataExchange::GetClipboardSequenceNumber;
 use windows::Win32::UI::Shell::{FOLDERID_Downloads, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
 
 pub const PHONE_FOLDER: &str = "/sdcard/Download/Beside";
@@ -58,24 +56,6 @@ pub fn copy_screenshot(adb: &Adb, serial: &str, name: &str) -> Result<()> {
     let picture = ImageData { width: width as usize, height: height as usize, bytes: picture.into_raw().into() };
     arboard::Clipboard::new()?.set_image(picture)?;
     Ok(())
-}
-
-/// Changes each time anything is copied on the PC.
-pub fn clipboard_version() -> u32 {
-    unsafe { GetClipboardSequenceNumber() }
-}
-
-/// Returns the copied picture as a PNG, or nothing if something else is copied.
-pub fn copied_picture() -> Result<Option<Vec<u8>>> {
-    let picture = match arboard::Clipboard::new()?.get_image() {
-        Ok(picture) => picture,
-        Err(arboard::Error::ContentNotAvailable) => return Ok(None),
-        Err(error) => return Err(error.into()),
-    };
-    let pixels = RgbaImage::from_raw(picture.width as u32, picture.height as u32, picture.bytes.into_owned());
-    let mut png = Cursor::new(Vec::new());
-    pixels.context("unexpected picture size")?.write_to(&mut png, ImageFormat::Png)?;
-    Ok(Some(png.into_inner()))
 }
 
 /// Where files from the phone are saved. Users can move their Downloads folder, so ask Windows.

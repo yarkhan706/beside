@@ -7,6 +7,7 @@ use std::thread;
 use std::time::Duration;
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::System::DataExchange::AddClipboardFormatListener;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::Shell::{Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW};
@@ -23,6 +24,8 @@ const MENU_QUIT: usize = 2;
 pub struct Actions {
     pub show: Box<dyn Fn() + Send + Sync>,
     pub quit: Box<dyn Fn() + Send + Sync>,
+    /// Something was copied, in any program.
+    pub copied: Box<dyn Fn() + Send + Sync>,
 }
 
 static ACTIONS: OnceLock<Actions> = OnceLock::new();
@@ -96,6 +99,9 @@ fn run() -> Result<()> {
         let window =
             CreateWindowExW(WINDOW_EX_STYLE(0), CLASS, &named("Beside"), WINDOW_STYLE(0), 0, 0, 0, 0, None, None, Some(instance), None)?;
         add_icon(window);
+        if let Err(error) = AddClipboardFormatListener(window) {
+            eprintln!("clipboard: {error}");
+        }
         let mut message = MSG::default();
         while GetMessageW(&mut message, None, 0, 0).as_bool() {
             DispatchMessageW(&message);
@@ -114,6 +120,7 @@ unsafe extern "system" fn handle_message(window: HWND, message: u32, wparam: WPA
         },
         SHOW_REQUESTED => (actions.show)(),
         QUIT_REQUESTED => quit(window, actions),
+        WM_CLIPBOARDUPDATE => (actions.copied)(),
         _ if Some(&message) == TASKBAR_CREATED.get() => add_icon(window),
         _ => return DefWindowProcW(window, message, wparam, lparam),
     }
