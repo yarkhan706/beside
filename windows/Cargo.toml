@@ -1,6 +1,6 @@
 [package]
 name = "beside"
-version = "0.6.2"
+version = "0.6.3"
 license = "Apache-2.0"
 repository = "https://github.com/yarkhan706/beside"
 edition = "2021"
@@ -22,6 +22,8 @@ windows = { version = "0.61", features = [
     "Security_Cryptography",
     "Storage_Streams",
     "UI_Notifications",
+    "Web_Http",
+    "Web_Http_Headers",
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
     "Win32_Media_MediaFoundation",

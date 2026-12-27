@@ -12,6 +12,7 @@ use crate::inbox::Call;
 use crate::inbox_page::InboxPage;
 use crate::motion::{self, Pace};
 use crate::theme::{self, colors, glyph, Appearance};
+use crate::updates::{self, Updates, Version};
 use crate::widgets::{self, Flow, Tab};
 use crate::{device, toasts, tray};
 use eframe::egui::{self, Align, Color32, Event, Key, Layout, Modifiers, RichText, Sense, TextureHandle, TextureOptions};
@@ -27,7 +28,8 @@ const ROW_HEIGHT: f32 = 42.0;
 const ROW_ICON: f32 = 28.0;
 const HEADER_HEIGHT: f32 = 48.0;
 const NAV_HEIGHT: f32 = 52.0;
-const CALL_HEIGHT: f32 = 58.0;
+/// Of a call, and of the news about a newer Beside.
+const BAR_HEIGHT: f32 = 58.0;
 const NAV_BUTTON: egui::Vec2 = egui::vec2(104.0, 36.0);
 const SCREEN_MARGIN: f32 = 12.0;
 const SCREEN_CORNER: u8 = 18;
@@ -79,6 +81,7 @@ pub struct BesideApp {
     /// Apps opened since connecting, newest first.
     recent: Vec<PhoneApp>,
     settings: Settings,
+    updates: Updates,
     lock: AppLock,
     /// Where the pointer holds down the phone's screen.
     touching: Option<Position>,
@@ -109,6 +112,8 @@ impl BesideApp {
         }
         phone.start();
         start_tray(&phone);
+        let updates = Updates::default();
+        updates.start(settings.update_notices, context.egui_ctx.clone());
         let drawing = phone.clone();
         tray::keep_drawing(window, move || drawing.drawn.swap(false, Ordering::Relaxed));
         Self {
@@ -133,6 +138,7 @@ impl BesideApp {
             recent: Vec::new(),
             lock: AppLock::new(window, settings.app_lock),
             settings,
+            updates,
             touching: None,
             continues_here: false,
             had_focus: false,
@@ -249,6 +255,7 @@ impl BesideApp {
 
     fn settings_changed(&self) {
         apply_settings(&self.phone, &self.settings);
+        self.updates.turn(self.settings.update_notices);
         if let Err(error) = self.settings.save() {
             self.phone.notify(format!("Couldn't save settings: {error}"));
         }
@@ -369,7 +376,7 @@ impl BesideApp {
         for call in self.phone.inbox.calls() {
             let rings = call.call == Some(Call::Ringing);
             let id = egui::Id::new(("call", &call.key));
-            let bar = egui::TopBottomPanel::top(id).exact_height(CALL_HEIGHT).show_separator_line(false).frame(frame.fill(colors().raised));
+            let bar = egui::TopBottomPanel::top(id).exact_height(BAR_HEIGHT).show_separator_line(false).frame(frame.fill(colors().raised));
             bar.show(context, |ui| {
                 let detail = if rings { format!("{} · Incoming call", call.app) } else { format!("{} · In a call on your phone", call.app) };
                 let name = if call.title.is_empty() { &call.app } else { &call.title };
@@ -383,6 +390,21 @@ impl BesideApp {
                 });
             });
         }
+    }
+
+    fn update_bar(&self, context: &egui::Context, frame: egui::Frame) {
+        let Some(version) = self.updates.to_tell() else { return };
+        let bar = egui::TopBottomPanel::top("update").exact_height(BAR_HEIGHT).show_separator_line(false).frame(frame.fill(colors().raised));
+        bar.show(context, |ui| {
+            device_row(ui, glyph::DOWNLOAD, &format!("Beside {version} is out"), "Get it for this PC and your phone", |ui| {
+                if widgets::card_button(ui, "Later").clicked() {
+                    self.updates.postpone(version);
+                }
+                if widgets::main_button(ui, true, glyph::DOWNLOAD, "Download", egui::Vec2::ZERO) {
+                    updates::open_downloads();
+                }
+            });
+        });
     }
 
     /// Resizes the window so that it fits the phone's screen exactly.
@@ -433,6 +455,13 @@ impl BesideApp {
             let locked = self.settings.app_lock;
             if widgets::switch(ui, "App lock", "Ask Windows Hello before showing your phone", locked) {
                 self.lock.ask(if locked { Purpose::TurnOff } else { Purpose::TurnOn }, ui.ctx());
+            }
+        });
+        section(ui, "Updates", |ui| {
+            let detail = format!("Asks GitHub once a day. You have {}", Version::current());
+            if widgets::switch(ui, "Tell me about new versions", &detail, self.settings.update_notices) {
+                self.settings.update_notices ^= true;
+                self.settings_changed();
             }
         });
     }
@@ -788,6 +817,7 @@ impl eframe::App for BesideApp {
         egui::SidePanel::left("rail").exact_width(RAIL_WIDTH).resizable(false).show_separator_line(false).frame(panel(0)).show(context, |ui| self.rail(ui));
         egui::TopBottomPanel::top("header").exact_height(HEADER_HEIGHT).show_separator_line(false).frame(panel(8)).show(context, |ui| self.header(ui, &status));
         self.call_bar(context, panel(14));
+        self.update_bar(context, panel(14));
         if self.page == Page::Apps {
             self.apps_page(context, &status, panel(8));
         } else {

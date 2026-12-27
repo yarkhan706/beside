@@ -8,6 +8,7 @@ const COPY_SCREENSHOTS: &str = "copy_screenshots";
 const SHOW_NOTIFICATIONS: &str = "show_notifications";
 const SOUND_HERE: &str = "sound_here";
 const PAUSE_IN_USE: &str = "pause_in_use";
+const UPDATE_NOTICES: &str = "update_notices";
 const APPEARANCE: &str = "appearance";
 const APPEARANCES: [(&str, Appearance); 3] = [("windows", Appearance::LikeWindows), ("light", Appearance::Light), ("dark", Appearance::Dark)];
 
@@ -20,12 +21,14 @@ pub struct Settings {
     pub sound_here: bool,
     /// Show nothing here while someone uses the phone itself.
     pub pause_in_use: bool,
+    /// Ask GitHub once a day whether a newer Beside is out.
+    pub update_notices: bool,
     pub appearance: Appearance,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { app_lock: false, copy_screenshots: true, show_notifications: true, sound_here: false, pause_in_use: false, appearance: Appearance::LikeWindows }
+        Self { app_lock: false, copy_screenshots: true, show_notifications: true, sound_here: false, pause_in_use: false, update_notices: true, appearance: Appearance::LikeWindows }
     }
 }
 
@@ -51,6 +54,7 @@ impl Settings {
                 SHOW_NOTIFICATIONS => settings.show_notifications = on,
                 SOUND_HERE => settings.sound_here = on,
                 PAUSE_IN_USE => settings.pause_in_use = on,
+                UPDATE_NOTICES => settings.update_notices = on,
                 APPEARANCE => {
                     let known = APPEARANCES.iter().find(|(name, _)| *name == value.trim());
                     settings.appearance = known.map_or(settings.appearance, |(_, appearance)| *appearance);
@@ -64,8 +68,8 @@ impl Settings {
     fn to_text(&self) -> String {
         let appearance = APPEARANCES.iter().find(|(_, appearance)| *appearance == self.appearance).map_or("", |(name, _)| name);
         format!(
-            "{APP_LOCK}={}\n{COPY_SCREENSHOTS}={}\n{SHOW_NOTIFICATIONS}={}\n{SOUND_HERE}={}\n{PAUSE_IN_USE}={}\n{APPEARANCE}={appearance}\n",
-            self.app_lock, self.copy_screenshots, self.show_notifications, self.sound_here, self.pause_in_use
+            "{APP_LOCK}={}\n{COPY_SCREENSHOTS}={}\n{SHOW_NOTIFICATIONS}={}\n{SOUND_HERE}={}\n{PAUSE_IN_USE}={}\n{UPDATE_NOTICES}={}\n{APPEARANCE}={appearance}\n",
+            self.app_lock, self.copy_screenshots, self.show_notifications, self.sound_here, self.pause_in_use, self.update_notices
         )
     }
 }
@@ -85,7 +89,7 @@ mod tests {
 
     #[test]
     fn settings_survive_saving() {
-        let settings = Settings { app_lock: true, copy_screenshots: false, show_notifications: false, sound_here: true, pause_in_use: true, appearance: Appearance::Light };
+        let settings = Settings { app_lock: true, copy_screenshots: false, show_notifications: false, sound_here: true, pause_in_use: true, update_notices: false, appearance: Appearance::Light };
         assert_eq!(Settings::parse(&settings.to_text()), settings);
     }
 

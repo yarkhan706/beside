@@ -32,6 +32,7 @@ mod toasts;
 mod transfer;
 mod transfers;
 mod tray;
+mod updates;
 mod water;
 mod widgets;
 

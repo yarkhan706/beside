@@ -21,6 +21,7 @@ Use your Android phone from Windows, over your own Wi-Fi. No account, server or 
 - Clears a notification on both devices when you clear it on one
 - Sends files and text both ways; the phone's Share menu has Beside, and shows the progress
 - Keeps running near the Windows clock when its window is closed, and reconnects by itself
+- Tells you when a newer version is out. For that it asks GitHub once a day, which you can turn off in Settings
 - Light and dark look, and an app lock using Windows Hello
 
 ## Download
