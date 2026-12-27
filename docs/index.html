@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beside: use your Android phone from your Windows PC</title>
+  <meta name="description" content="Beside opens your Android phone's apps, notifications and files on your Windows PC, over your own Wi-Fi. No account and no server.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top wrap">
+    <span class="brand"><img src="assets/icon.svg" alt="" width="36" height="36">Beside</span>
+    <nav aria-label="On this page">
+      <a href="#setup">Set up</a>
+      <a href="#limits">Limits</a>
+      <button id="motion" type="button" hidden>Pause motion</button>
+    </nav>
+  </header>
+
+  <main id="main" class="bento wrap" tabindex="-1">
+    <!-- WHEN THE FIRST RELEASE IS OUT: turn the two "Coming soon" spans in the second tile into links
+         to https://github.com/yarkhan706/beside/releases/latest/download/beside.apk
+         and https://github.com/yarkhan706/beside/releases/latest/download/beside-windows.zip,
+         and take "The downloads are coming soon." out of the first tile. -->
+    <section class="tile hello">
+      <h1>Use your Android phone from your PC</h1>
+      <div>
+        <p class="lead">Beside opens your phone's apps, notifications and files on Windows, over your own Wi-Fi. No account and no server.</p>
+        <p class="quiet">This is an early version, so expect rough edges. The downloads are coming soon. <a href="https://github.com/yarkhan706/beside">Source code</a></p>
+      </div>
+    </section>
+
+    <section class="tile get-it" id="download" aria-label="Downloads">
+      <div class="drops" id="drops">
+        <div class="drop phone">
+          <svg class="device" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="5"/></svg>
+          <b>Android app</b>
+          <span class="get">Coming soon</span>
+          <span class="needs">Android 11 or newer</span>
+        </div>
+        <div class="drop pc">
+          <svg class="device" viewBox="0 0 64 48" aria-hidden="true"><rect x="12" y="6" width="40" height="27" rx="5"/><path d="M5 42h54"/></svg>
+          <b>Windows app</b>
+          <span class="get">Coming soon</span>
+          <span class="needs">Windows 11</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tile apps">
+      <h2>Open phone apps in a window</h2>
+      <p>Your phone stays locked while you use them.</p>
+      <div class="toy" id="apps" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 6h16v13H4zM4 16l5-5 4 4 3-3 4 4"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.300 1.500A3.300 3.300 0 0 0 7 18z"/></svg></i></div>
+    </section>
+
+    <section class="tile copy">
+      <h2>Copy on one, paste on the other</h2>
+      <p>Works with text, pictures and screenshots.</p>
+      <div class="toy" id="copy" aria-hidden="true">
+        <div class="slip">14 Harbour Street</div>
+        <div class="slip">14 Harbour Street</div>
+      </div>
+    </section>
+
+    <section class="tile calls ink">
+      <h2>Answer calls</h2>
+      <p>Answer, decline or end a call from the PC. You still talk on the phone.</p>
+      <div class="toy" aria-hidden="true"><div class="ring">A</div><b>Amina Noor</b><div class="pair"><em>Decline</em><em>Answer</em></div></div>
+    </section>
+
+    <section class="film" aria-labelledby="film-title">
+      <h2 id="film-title" class="unseen">Watch the video</h2>
+      <video controls playsinline preload="none" src="assets/brag.mp4" poster="assets/brag.jpg" aria-labelledby="film-title"></video>
+    </section>
+
+    <section class="tile notes">
+      <h2>See your notifications</h2>
+      <p>Choose which kinds and apps to show. Clear one and it disappears from both devices.</p>
+      <div class="toy" id="notes" aria-hidden="true"><div class="note"><span>Messages</span><b>Tomas Lind</b>Are we still on for Thursday?</div><div class="note"><span>Mail</span><b>Priya Sen</b>The weekend photos are ready</div><div class="note"><span>Calendar</span><b>Dentist</b>Tomorrow at 09:30</div><div class="note"><span>Chat</span><b>Garden club</b>Seeds arrived this morning</div><div class="note"><span>Calls</span><b>Amina Noor</b>Missed call</div></div>
+    </section>
+
+    <section class="tile files" id="files">
+      <div class="over">
+        <h2>Send files and text</h2>
+        <p>Both ways. On the phone, use the Share menu.</p>
+        <div class="amount" aria-hidden="true">100%</div>
+      </div>
+    </section>
+
+    <section class="tile sound">
+      <h2>Hear the phone on your PC</h2>
+      <p>Off until you turn it on. Then sound plays while an app is open.</p>
+      <div class="toy" id="sound" aria-hidden="true"></div>
+    </section>
+
+    <section class="tile setup" id="setup">
+      <h2>Set it up</h2>
+      <ol id="steps">
+        <li>
+          <h3>Install the app on your phone</h3>
+          <p>Download the <a href="#download">Android app</a> on your phone and open it. Android asks whether your browser may install apps. Allow it, then install Beside.</p>
+        </li>
+        <li>
+          <h3>Start Beside on your PC</h3>
+          <p>Unzip the <a href="#download">Windows app</a>. Download Google's <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools</a> and copy <code>adb.exe</code> and the two <code>AdbWin</code> files next to it into the same folder as Beside. Then open Beside.</p>
+          <p class="aside">Windows may warn you, because the app is not signed. If you want to go on, choose More info, then Run anyway.</p>
+        </li>
+        <li>
+          <h3>Scan the QR code</h3>
+          <p>Beside shows a QR code on the PC. On your phone, open Settings, Developer options, Wireless debugging. Turn it on, tap <b>Pair device with QR code</b> and scan. The normal camera app can't do this.</p>
+          <p class="aside">No Developer options? In Settings, open About phone and tap Build number seven times.</p>
+        </li>
+        <li>
+          <h3>Allow notification access</h3>
+          <p>Open Beside on your phone and allow notification access, so notifications and calls can appear on the PC.</p>
+          <p class="aside">If Android calls this a restricted setting, open Beside's App info, tap the three dots and choose Allow restricted settings.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="tile need" id="limits">
+      <h2>What you need</h2>
+      <ul>
+            <li>A PC with Windows 11</li>
+            <li>A phone with Android 11 or newer</li>
+            <li>Both on the same Wi-Fi</li>
+            <li><code>adb.exe</code>, a free tool from Google, next to Beside</li>
+          </ul>
+    </section>
+
+    <section class="tile expect">
+      <h2>What to expect</h2>
+      <ul>
+            <li>The only phone it has been tried on is a Pixel 7. Others may behave differently.</li>
+            <li>Protected apps, such as authenticators, hide their screen from the PC. Open those on the phone.</li>
+            <li>You can answer a call on the PC, but you talk and listen on the phone.</li>
+          </ul>
+    </section>
+
+    <section class="tile privacy">
+      <div class="pool">
+        <h2>Your data stays with you</h2>
+        <p>Your phone and PC talk to each other directly over your Wi-Fi. Beside has no server to send anything to, and no account to create.</p>
+        <a class="get" href="https://github.com/yarkhan706/beside">See the source code</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Beside includes the server from <a href="https://github.com/Genymobile/scrcpy">scrcpy</a>, used under the Apache 2.0 licence. Beside has the same licence. The people shown are invented.</p>
+    <p class="credit">Music: "Happy Beats &amp; Business Moves Vol. 12" by <a href="https://ende.app">Sascha Ende</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened and faded.</p>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

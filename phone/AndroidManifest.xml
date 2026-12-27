@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.beside.phone"
+    android:versionCode="7"
+    android:versionName="0.6.1">
+
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
+
+    <!-- Needed to send files to the PC straight over Wi-Fi. Beside never contacts the internet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Needed only to list the apps whose notifications can be sent. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Beside"
+        android:theme="@style/Beside">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ShareActivity"
+            android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Beside: send to PC"
+            android:theme="@style/Beside.Sheet">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".NotificationForwarder"
+            android:exported="true"
+            android:label="Beside"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Only adb and Android itself have this permission. -->
+        <receiver
+            android:name=".ForgetReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <!-- Not exported: Android lets an app read a picture only when the user pastes it there. -->
+        <provider
+            android:name=".ClipboardPictures"
+            android:authorities="app.beside.phone.pictures"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

@@ -1,0 +1,5 @@
+target/
+*.log
+phone/build/
+# The launch video and its sources. The finished video is in docs/assets.
+brag-output/
