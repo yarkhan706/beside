@@ -4,7 +4,7 @@ Use your Android phone from Windows, over your own Wi-Fi. No account, server or 
 
 [See the page and the video](https://yarkhan706.github.io/beside/)
 
-**Early version.** There is no ready-made download yet, so you have to build it. The Windows app and the Android app have only been run with a Pixel 7 and an Android 17 emulator.
+**Early version.** The Windows app and the Android app have only been run with a Pixel 7 and an Android 17 emulator.
 
 ## What it does now
 
@@ -23,13 +23,17 @@ Use your Android phone from Windows, over your own Wi-Fi. No account, server or 
 - Keeps running near the Windows clock when its window is closed, and reconnects by itself
 - Light and dark look, and an app lock using Windows Hello
 
+## Download
+
+Get the Android app and the Windows installer from the [latest release](https://github.com/yarkhan706/beside/releases/latest).
+
 ## Run it
 
-1. Start `windows\target\release\beside.exe`.
+1. Install both apps and open Beside on the PC. If you built it, start `windows\target\release\beside.exe`.
 2. Scan the QR code it shows, using Android's scanner: Developer options, Wireless debugging, Pair device with QR code. A phone that adb already knows connects by itself.
 
-Beside needs `adb.exe`, either next to it or from the Android SDK (`ANDROID_HOME`).
-The phone app is `phone\build\beside.apk`. Files and notifications need it.
+Beside needs `adb.exe`, next to it, in a `platform-tools` folder next to it, or from the Android SDK (`ANDROID_HOME`).
+If you built it, the phone app is `phone\build\beside.apk`. Files and notifications need it.
 
 Start Beside with `--stats` to print video speed.
 
@@ -41,6 +45,10 @@ Needs Rust (`x86_64-pc-windows-gnu`) and the Android NDK. For the phone app, run
 .\build.ps1 build --release
 .\build.ps1 test --release
 ```
+
+To sign the phone app for other people, run `phone\make-key.ps1` once and then `phone\release.ps1`.
+
+For the Windows installer, run `installer\build.ps1`. It needs [Inno Setup](https://jrsoftware.org/isinfo.php).
 
 The phone's unit tests run on the PC: `phone\test.ps1`, after building.
 

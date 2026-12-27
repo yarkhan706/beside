@@ -30,11 +30,13 @@ pub struct PhoneApp {
 }
 
 impl Adb {
-    /// Prefers an adb.exe next to Beside, then the Android SDK, then PATH.
+    /// Prefers an adb.exe next to Beside, then the one its installer adds, then the Android SDK, then PATH.
     pub fn locate() -> Self {
-        let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("adb.exe")));
+        let folder = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.to_path_buf()));
+        let beside = folder.as_ref().map(|folder| folder.join("adb.exe"));
+        let installed = folder.map(|folder| folder.join("platform-tools/adb.exe"));
         let sdk = std::env::var_os("ANDROID_HOME").map(|home| PathBuf::from(home).join("platform-tools/adb.exe"));
-        let path = [bundled, sdk].into_iter().flatten().find(|path| path.is_file());
+        let path = [beside, installed, sdk].into_iter().flatten().find(|path| path.is_file());
         Self { path: path.unwrap_or_else(|| PathBuf::from("adb")) }
     }
 

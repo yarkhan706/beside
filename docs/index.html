@@ -23,15 +23,12 @@
   </header>
 
   <main id="main" class="bento wrap" tabindex="-1">
-    <!-- WHEN THE FIRST RELEASE IS OUT: turn the two "Coming soon" spans in the second tile into links
-         to https://github.com/yarkhan706/beside/releases/latest/download/beside.apk
-         and https://github.com/yarkhan706/beside/releases/latest/download/beside-windows.zip,
-         and take "The downloads are coming soon." out of the first tile. -->
+    <!-- DOWNLOAD LINKS: both are in the second tile, and always give the newest release. -->
     <section class="tile hello">
       <h1>Use your Android phone from your PC</h1>
       <div>
         <p class="lead">Beside opens your phone's apps, notifications and files on Windows, over your own Wi-Fi. No account and no server.</p>
-        <p class="quiet">This is an early version, so expect rough edges. The downloads are coming soon. <a href="https://github.com/yarkhan706/beside">Source code</a></p>
+        <p class="quiet">This is an early version, so expect rough edges. <a href="https://github.com/yarkhan706/beside">Source code</a></p>
       </div>
     </section>
 
@@ -39,14 +36,12 @@
       <div class="drops" id="drops">
         <div class="drop phone">
           <svg class="device" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="5"/></svg>
-          <b>Android app</b>
-          <span class="get">Coming soon</span>
+          <a class="get" href="https://github.com/yarkhan706/beside/releases/latest/download/beside.apk">Android app (APK)</a>
           <span class="needs">Android 11 or newer</span>
         </div>
         <div class="drop pc">
           <svg class="device" viewBox="0 0 64 48" aria-hidden="true"><rect x="12" y="6" width="40" height="27" rx="5"/><path d="M5 42h54"/></svg>
-          <b>Windows app</b>
-          <span class="get">Coming soon</span>
+          <a class="get" href="https://github.com/yarkhan706/beside/releases/latest/download/Beside-Setup.exe">Windows app</a>
           <span class="needs">Windows 11</span>
         </div>
       </div>
@@ -106,9 +101,9 @@
           <p>Download the <a href="#download">Android app</a> on your phone and open it. Android asks whether your browser may install apps. Allow it, then install Beside.</p>
         </li>
         <li>
-          <h3>Start Beside on your PC</h3>
-          <p>Unzip the <a href="#download">Windows app</a>. Download Google's <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools</a> and copy <code>adb.exe</code> and the two <code>AdbWin</code> files next to it into the same folder as Beside. Then open Beside.</p>
-          <p class="aside">Windows may warn you, because the app is not signed. If you want to go on, choose More info, then Run anyway.</p>
+          <h3>Install Beside on your PC</h3>
+          <p>Open the <a href="#download">Windows installer</a>. It offers to download adb, the tool from Google that Beside uses to reach your phone. Then open Beside.</p>
+          <p class="aside">Windows may warn you, because the installer is not signed. If you want to go on, choose More info, then Run anyway.</p>
         </li>
         <li>
           <h3>Scan the QR code</h3>
@@ -129,7 +124,7 @@
             <li>A PC with Windows 11</li>
             <li>A phone with Android 11 or newer</li>
             <li>Both on the same Wi-Fi</li>
-            <li><code>adb.exe</code>, a free tool from Google, next to Beside</li>
+            <li>adb, a free tool from Google. The installer can download it for you.</li>
           </ul>
     </section>
 
@@ -146,7 +141,7 @@
       <div class="pool">
         <h2>Your data stays with you</h2>
         <p>Your phone and PC talk to each other directly over your Wi-Fi. Beside has no server to send anything to, and no account to create.</p>
-        <a class="get" href="https://github.com/yarkhan706/beside">See the source code</a>
+        <a class="get" href="#download">Go to the downloads</a>
       </div>
     </section>
   </main>

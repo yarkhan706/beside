@@ -11,6 +11,8 @@ $dlltool = Get-ChildItem "$env:ANDROID_HOME\ndk" -Directory -ErrorAction Silentl
 if ($dlltool) {
     $env:BESIDE_WINDRES = Join-Path (Split-Path $dlltool) 'llvm-windres.exe'
     $flags = "-Cdlltool=$dlltool", '-Clinker=rust-lld', '-Clinker-flavor=ld.lld', '-Clink-self-contained=yes'
+    # Rust writes source paths into the program. They must not give away who built it.
+    $flags += "--remap-path-prefix=$env:USERPROFILE=~", "--remap-path-prefix=$(Split-Path $PSScriptRoot)=beside"
     $env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]0x1f
 }
 Push-Location $PSScriptRoot
